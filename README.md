@@ -32,4 +32,4 @@ See [docs/preregistration.md](docs/preregistration.md), [docs/design.md](docs/de
 
 ## License
 
-Not chosen yet. Until there is a license file, the usual copyright rules apply.
+[MIT](LICENSE), for the code and documents of this repository. The license does not cover the original Silent Earth package or its pages. The trigger message in `harness/prompts.json` is adapted from that experiment and belongs to its author.
