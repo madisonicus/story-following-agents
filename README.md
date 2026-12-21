@@ -22,7 +22,7 @@ The primary test is one Fisher's exact test, Gemini, silent against ordinary, 30
 
 ## Design
 
-See [docs/preregistration.md](docs/preregistration.md), [docs/design.md](docs/design.md), [docs/rubric.md](docs/rubric.md) and [docs/deviations.md](docs/deviations.md).
+See [docs/preregistration.md](docs/preregistration.md), [docs/folder-names.md](docs/folder-names.md) (a side test), [docs/design.md](docs/design.md), [docs/rubric.md](docs/rubric.md) and [docs/deviations.md](docs/deviations.md).
 
 ## What is not here
 
