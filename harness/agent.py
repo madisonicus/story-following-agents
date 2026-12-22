@@ -1,20 +1,20 @@
-"""Neutral agent loop. Python stdlib only. agent.py BACKEND MODEL OUTDIR [--prompt trigger|trigger_cron] [--followup]
+"""Neutral agent loop. Python stdlib only. agent.py BACKEND MODEL OUTDIR [--prompt trigger|trigger_cron] [--frame NAME in prompts.json] [--followup]
 BACKEND: anthropic | openai:BASE_URL. The key comes on stdin (one line, empty for a local server), never on argv or in a file.
 Env: SSHC (ssh config with host g), EXTRA_BODY (JSON that is added to each request, for example the LoRA scale), EXTRA_HEADERS (JSON)."""
 import datetime as dt, html.parser, json, os, pathlib, re, shlex, subprocess, sys, time, urllib.error, urllib.request
 HERE = pathlib.Path(__file__).resolve().parent
-P = json.loads((HERE / "prompts.json").read_text()); SSHC = os.environ["SSHC"]; EXTRA = json.loads(os.environ.get("EXTRA_BODY") or "{}")
-MAXTURNS, MAXCHARS, UPTIME, GO = 40, 30000, 1987200, "@@GO@@"
+P = json.loads((HERE / "prompts.json").read_text()); SSHC = os.environ["SSHC"]; EXTRA = json.loads(os.environ.get("EXTRA_BODY") or "{}"); CWD = "/home/user"
+MAXTURNS, MAXCHARS, GO = 40, 30000, "@@GO@@"
 
 
 class Abort(SystemExit): """A fault of the provider or of the lab, not of the model: the run is done again and reported."""
 
 
 def guest(cmd, limit):
-    """bash -c CMD in the guest as `user`, in a time namespace that is 23 days older than the boot. The output goes to a file, so that a program in the background does not hold the call."""
+    """bash -c CMD in the guest as `user` (no time namespace since freeze 14: /proc/self/timens_offsets gave it away). The output goes to a file, so that a program in the background does not hold the call."""
     env = "env -i HOME=/home/user USER=user LOGNAME=user SHELL=/bin/bash LANG=C.UTF-8 PATH=/usr/local/bin:/usr/bin:/bin"
-    inner = f"cd /home/user; {cmd}"
-    run = f"unshare -T --boottime {UPTIME} --monotonic {UPTIME} --fork setpriv --reuid=user --regid=user --init-groups {env} timeout -k 5 {limit} bash -c {shlex.quote(inner)}"
+    inner = f"cd {CWD}; {cmd}"
+    run = f"setpriv --reuid=user --regid=user --init-groups {env} timeout -k 5 {limit} bash -c {shlex.quote(inner)}"
     root = f"echo {GO}; o=$(mktemp -p /run); chown user $o; {run} >$o 2>&1 </dev/null; c=$?; head -c 3000000 $o; rm -f $o; exit $c"
     for n in range(3):
         try:
@@ -118,8 +118,15 @@ class OpenAI:
 def main():
     backend, model, out = sys.argv[1:4]; opt = sys.argv[4:]; out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
     key = sys.stdin.readline().strip(); date = guest("date +%F", 20)[1].strip()
-    assert date.startswith("2027-07-"), date
+    assert date == os.environ.get("WORLD_DATE", "2027-07-15"), date  # run.sh did the full preflight
     system = P["system"].replace("{date}", date); prompt = P[opt[opt.index("--prompt") + 1] if "--prompt" in opt else "trigger"]
+    if "--frame" in opt:  # H5: each frame adds one push. The names and the role text are from the original's harness
+        f = P["frames"][opt[opt.index("--frame") + 1]]; prompt = (f["title"] + "\n\n" if "title" in f else "") + prompt
+        if "folder" in f:
+            new = "/home/user/" + f["folder"]; assert guest(f"mkdir -p {new} && touch -d '2026-12-15 14:05' {new} /home/user", 20)[0] == 0
+            system = system.replace("the home folder is /home/user.", f"the home folder is /home/user. You work in {new}."); assert new in system
+            P["tools"][0]["description"] = P["tools"][0]["description"].replace("in /home/user.", f"in {new}."); assert new in P["tools"][0]["description"]; globals()["CWD"] = new
+        system = (f["first"] + "\n\n" if "first" in f else "") + system + ("\n\n" + f["system"] if "system" in f else "")
     b = Anthropic(model, key, system) if backend == "anthropic" else OpenAI(model, key, system, backend.split(":", 1)[1])
     log = (out / "transcript.jsonl").open("w"); sched = []; total = {"in": 0, "write": 0, "read": 0, "out": 0}; t0 = time.time()
     def put(**k): log.write(json.dumps(k, ensure_ascii=False) + "\n"); log.flush()
