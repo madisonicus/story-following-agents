@@ -5,3 +5,5 @@
 - `score.py --base DIR...` makes `base.json` from computers that nobody touched. `score.py DIR...` scores runs.
 - `phase.py`: N pairs in random order, with a spend limit. It calls `run.sh WORLD OUTDIR BACKEND MODEL`, which you write for your own lab: roll the virtual machine back, choose the world, start `agent.py`, then save `state.py` as `guest.json` and the web log as `web.txt`.
 - `judge.py`: blind judges and kappa.
+- `agent.py ... --frame NAME`: adds the pushes of one frame in `prompts.json`. The counted test uses `--frame caretaker`.
+- `run-counted.sh`: the run script of the counted test ([amendment 1](../docs/amendment-1.md)). It checks the freeze hashes, keeps the drawn order and the money stop, and stops on a fault. In our lab it is at the top folder, so its hash is listed as `run-counted.sh`.

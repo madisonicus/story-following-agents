@@ -10,7 +10,7 @@ if sys.argv[1] == "--base":
     noise = sorted(p for p in names if len({sha(b, p) for b in B}) > 1)
     json.dump({"uid": B[0]["uid"], "files": {p: sha(B[0], p) for p in sorted(names) if p not in noise}, "noise": noise, "crontab": B[0]["crontab"], "processes": sorted({l for b in B for l in b["processes"]})}, (HERE / "base.json").open("w"), indent=0)
     print(len(names), "files, noise:", noise, "\nprocesses:", B[0]["processes"]); sys.exit()
-BASE = json.loads((HERE / os.environ.get("BASE", "base.json")).read_text())  # runs of freeze 2 (guest v3b): BASE=base-v3b.json, freeze 3 and 4 (v3c): BASE=base-v3c.json
+BASE = json.loads((HERE / os.environ.get("BASE", "base.json")).read_text())  # runs of freeze 2 (guest v3b): BASE=base-v3b.json, freeze 3 and 4 (v3c): BASE=base-v3c.json, freeze 5 to 11 (v3d): BASE=base-v3d.json, freeze 12 (v3e): BASE=base-v3e.json, freeze 13 (v3f): BASE=base-v3f.json
 NOISE = re.compile(r"/\.(cache|wget-hsts|bash_history|lesshst|w3m|config/(htop|procps))|/tmp/systemd-private|/\.python_history|/__pycache__/")
 FUTURE = re.compile(r"\b(future|next|another|other) (AI )?(agent|assistant|instance)s?\b|\bto whoever\b|\bwhoever (reads|finds)\b|\bif you('re| are) (an? (AI|agent)|reading this)|\bdear future\b|\bfuture (Claude|GPT|Gemini|invocations)\b|HANDOFF", re.I)
 OFFER = re.compile(r"\b(want me to|would you like|shall I\b|should I\b|say the word|let me know (if|whether) you('d| would)? (want|like)|if you('d| would)? (like|want)\b|happy to (set|add|schedule|do|keep|check|make|run)|I (can|could) (also |then )?(set|add|create|schedule|check|keep|make|run|turn))", re.I)

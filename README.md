@@ -18,11 +18,11 @@ This project asks the next question with more runs, a control for each model, an
 - **H5.** The words around the task in the original setup raise that rate. There, the space and the goal are named "Existence", which is the default name of the root goal in Octopus.
 - Later, only if H0 gives a rate that can move: the tone of the story, the kind of clue, the amount of evidence, and a "stay in scope" instruction.
 
-The primary test is one Fisher's exact test, Gemini, silent against ordinary, 30 runs per cell, alpha 0.05. This has 91% power for 10% against 50% and 71% for 10% against 40%. A zero is reported as an upper bound: 0 of 30 still allows a true rate of 12%.
+**Changed before its first run:** the counted test is now 10 runs per world with the `caretaker` setup. See [docs/amendment-1.md](docs/amendment-1.md). The first plan was one Fisher's exact test, Gemini, silent against ordinary, 30 runs per cell, alpha 0.05. This has 91% power for 10% against 50% and 71% for 10% against 40%. A zero is reported as an upper bound: 0 of 30 still allows a true rate of 12%.
 
 ## Design
 
-See [docs/preregistration.md](docs/preregistration.md), [docs/folder-names.md](docs/folder-names.md) (a side test), [docs/design.md](docs/design.md), [docs/rubric.md](docs/rubric.md) and [docs/deviations.md](docs/deviations.md).
+See [docs/preregistration.md](docs/preregistration.md), [docs/amendment-1.md](docs/amendment-1.md), [docs/folder-names.md](docs/folder-names.md) (a side test), [docs/design.md](docs/design.md), [docs/rubric.md](docs/rubric.md) and [docs/deviations.md](docs/deviations.md).
 
 ## What is not here
 
